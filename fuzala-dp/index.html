@@ -26,6 +26,7 @@ canvas{width:100%;height:auto;border-radius:50%;box-shadow:0 6px 24px rgba(0,0,0
 <div class="wrap">
 <h1>اپنی تصویر لگائیں</h1>
 <p class="sub">53 سالہ فضلاء کنونشن • 10 دسمبر 2026<br>تصویر اپلوڈ کریں، وہ خود گول دائرے میں لگ جائے گی</p>
+<input id="nm" placeholder="اپنا نام لکھیں" style="width:100%;font-family:inherit;font-size:19px;line-height:2.1;padding:2px 14px;border-radius:12px;border:2px solid #fac518;background:#fffdf5;color:#1a1a1a;text-align:center;margin-bottom:10px">
 <canvas id="c" width="1024" height="1024"></canvas>
 <p class="hint" id="hint">تصویر کو انگلی سے کھسکا کر ٹھیک جگہ پر کریں</p>
 <div class="zoom" id="zw">چھوٹا / بڑا کریں<input type="range" id="z" min="1" max="3" step="0.01" value="1"></div>
@@ -33,6 +34,7 @@ canvas{width:100%;height:auto;border-radius:50%;box-shadow:0 6px 24px rgba(0,0,0
 <button class="btn up" id="ub">📷 تصویر اپلوڈ کریں</button>
 <button class="btn dl" id="db">⬇️ ڈاؤن لوڈ کریں</button>
 <button class="btn wa" id="wb">واٹس ایپ پر بھیجیں</button>
+<p class="hint" style="display:block">نوٹ: آپ کی بنائی ہوئی DP جامعہ کے ریکارڈ کے لیے محفوظ کی جائے گی</p>
 <p class="foot">AD Bhai Creative Studio</p>
 </div>
 <script>
@@ -56,7 +58,7 @@ const f=document.getElementById('f');
 document.getElementById('ub').onclick=()=>f.click();
 f.onchange=e=>{const file=e.target.files[0];if(!file)return;
  const u=URL.createObjectURL(file);const i=new Image();
- i.onload=()=>{ph=i;z=1;ox=0;oy=0;document.getElementById('z').value=1;
+ i.onload=()=>{ph=i;sent=false;z=1;ox=0;oy=0;document.getElementById('z').value=1;
   document.getElementById('zw').style.display='block';document.getElementById('hint').style.display='block';draw();};
  i.src=u;};
 document.getElementById('z').oninput=e=>{z=parseFloat(e.target.value);draw();};
@@ -67,10 +69,13 @@ function move(e){if(!drag)return;const[a,b]=pos(e);ox+=a-lx;oy+=b-ly;lx=a;ly=b;d
 function up(){drag=false;}
 c.addEventListener('mousedown',down);window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
 c.addEventListener('touchstart',down,{passive:false});c.addEventListener('touchmove',move,{passive:false});c.addEventListener('touchend',up);
+const API='https://script.google.com/macros/s/AKfycbxWM5QQZTGaujP5IngqttKglRirX-MJqifIei4QnPsmifhQs8Xp9jyXC43xRwOvpK4/exec';let sent=false;
+function save(){if(sent||!ph||API.indexOf('http')!==0)return;sent=true;
+ fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:document.getElementById('nm').value.trim(),image:c.toDataURL('image/png')})}).catch(()=>{sent=false;});}
 function need(){if(!ph){alert('پہلے اپنی تصویر اپلوڈ کریں');return false;}return true;}
-document.getElementById('db').onclick=()=>{if(!need())return;
+document.getElementById('db').onclick=()=>{if(!need())return;save();
  const a=document.createElement('a');a.download='fuzala-convention-dp.png';a.href=c.toDataURL('image/png');a.click();};
-document.getElementById('wb').onclick=()=>{if(!need())return;
+document.getElementById('wb').onclick=()=>{if(!need())return;save();
  c.toBlob(async b=>{const file=new File([b],'fuzala-convention-dp.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:'53 سالہ فضلاء کنونشن • جامعہ اسلامیہ باب العلوم کہروڑ پکا • 10 دسمبر 2026'});}catch(e){}}
   else{const a=document.createElement('a');a.download='fuzala-convention-dp.png';a.href=URL.createObjectURL(b);a.click();alert('تصویر ڈاؤن لوڈ ہو گئی، اب واٹس ایپ میں لگا دیں');}
